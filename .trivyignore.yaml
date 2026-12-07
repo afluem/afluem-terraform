@@ -1,0 +1,17 @@
+misconfigurations:
+  - id: AWS-0104
+    paths:
+      - "modules/delivery/main.tf"
+    statement: "Delivery nodes deliver to any MX host on port 25 and reach ACME, ghcr.io and AWS APIs on 80 and 443; the rules open only those ports."
+  - id: AWS-0104
+    paths:
+      - "modules/service/main.tf"
+    statement: "Fargate roles reach ACME, OAuth providers, AWS APIs and customer webhooks at addresses known only at run time; the rules open only var.egress_tcp_ports."
+  - id: AWS-0053
+    paths:
+      - "modules/service/main.tf"
+    statement: "The edge and track load balancers are the public endpoints of the product: console, API, SMTP submission and tracking links."
+  - id: AWS-0176
+    paths:
+      - "modules/database/main.tf"
+    statement: "Afluem connects with the password in AFLUEM_DATABASE_URL and has no IAM token auth; IAM database authentication would be an unused login path."

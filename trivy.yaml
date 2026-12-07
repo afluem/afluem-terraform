@@ -1,0 +1,13 @@
+exit-code: 1
+ignorefile: .trivyignore.yaml
+severity:
+  - LOW
+  - MEDIUM
+  - HIGH
+  - CRITICAL
+scan:
+  skip-dirs:
+    - "**/.terraform"
+misconfiguration:
+  scanners:
+    - terraform

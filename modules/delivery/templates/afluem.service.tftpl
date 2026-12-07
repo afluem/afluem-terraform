@@ -1,0 +1,19 @@
+[Unit]
+Description=Afluem delivery node
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+EnvironmentFile=/etc/afluem/node.conf
+Restart=always
+RestartSec=5
+TimeoutStartSec=600
+TimeoutStopSec=${stop_timeout_seconds + 15}
+ExecStartPre=/usr/local/libexec/afluem-sync
+ExecStartPre=-/usr/bin/docker rm -f afluem
+ExecStart=/bin/sh -c 'exec /usr/bin/docker run --rm --name afluem --network host --read-only --tmpfs /tmp --ulimit nofile=65536:65536 --stop-timeout ${stop_timeout_seconds} --env-file /run/afluem/env --log-driver awslogs --log-opt awslogs-region="$AWS_REGION" --log-opt awslogs-group=${log_group_name} --log-opt awslogs-stream="delivery/$AFLUEM_NODE_ID" "$(cat /run/afluem/image)"'
+ExecStop=/usr/bin/docker stop -t ${stop_timeout_seconds} afluem
+
+[Install]
+WantedBy=multi-user.target

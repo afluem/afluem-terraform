@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+
+retry() {
+  local attempts="$1" delay="$2" n=1
+  shift 2
+  until "$@"; do
+    if [ "$n" -ge "$attempts" ]; then
+      echo "afluem bootstrap: giving up after $n attempts: $1" >&2
+      return 1
+    fi
+    echo "afluem bootstrap: attempt $n of $attempts failed: $1; retrying in $delay s" >&2
+    sleep "$delay"
+    n=$((n + 1))
+    delay=$((delay * 2))
+  done
+}
+
+retry 6 5 dnf install -y docker amazon-cloudwatch-agent
+systemctl enable --now docker
+
+install -d -m 0755 /etc/afluem /usr/local/libexec
+
+cat > /etc/afluem/node.conf <<'CONF'
+AFLUEM_NODE_ID=${node_id}
+AWS_REGION=${region}
+PARAMETER_PREFIX=${parameter_prefix}
+CONF
+
+cat > /usr/local/libexec/afluem-sync <<'SCRIPT'
+${sync_script}
+SCRIPT
+chmod 0755 /usr/local/libexec/afluem-sync
+
+retry 6 5 /usr/local/libexec/afluem-sync --reload
+systemctl enable --now afluem.service

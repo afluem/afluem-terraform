@@ -1,0 +1,34 @@
+region              = "us-east-1"
+name                = "afluem-prod"
+zone_id             = "Z0123456789EXAMPLE"
+hostname            = "mail.example.com"
+public_hostname     = "afluem.example.com"
+submission_hostname = "smtp.example.com"
+acme_email          = "ana@example.com"
+
+afluem_version = "v0.1.0"
+image_digest   = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+delivery_nodes = {
+  node-a = { availability_zone_index = 0 }
+  node-b = { availability_zone_index = 1 }
+}
+
+alarm_emails           = ["ana@example.com", "bia@example.com"]
+secret_replica_regions = ["us-west-2"]
+
+
+deletion_protection = true
+nat_gateway_per_az  = true
+container_insights  = "enabled"
+
+database = {
+  instance_class = "db.m7g.large"
+}
+
+services = {
+  edge = { min_capacity = 2, max_capacity = 6 }
+}
+
+queue_depth_threshold              = 50000
+queue_oldest_age_threshold_seconds = 86400
